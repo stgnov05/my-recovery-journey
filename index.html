@@ -499,7 +499,9 @@
   }
   .reflection-detail .question{ margin-top:10px; }
   .reflection-detail .question b{ color:var(--steel); }
-  .reflection-detail .listen-btn{ margin-top:14px; }
+  #reflection .card-actions{ flex-wrap:wrap; gap:10px; }
+  #reflection .card-actions .btn{ flex:1 1 180px; max-width:320px; padding-left:18px; padding-right:18px; font-size:.95rem; }
+  #reflection .card-actions .btn[hidden]{ display:none; }
   .tool-card .btn{ margin-top:18px; }
 
   /* ---------- Grounding ---------- */
@@ -1224,12 +1226,11 @@ a[href^="tel:"]{ white-space:nowrap; }
       <div class="reflection-detail" id="reflectionDetail">
         <blockquote id="reflectionText"></blockquote>
         <p class="question"><b>Consider:</b> <span id="reflectionQuestion"></span></p>
-        <button class="btn listen-btn" id="listenBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> <span id="listenLabel">Listen to this reflection</span></button>
       </div>
       <div class="card-actions"><button class="btn" id="reflectionBtn" type="button" aria-expanded="false">
         <span id="reflectionBtnLabel">Get Today&#8217;s Reflection</span>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-      </button></div>
+      </button><button class="btn listen-btn" id="listenBtn" type="button" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> <span id="listenLabel">Listen</span></button></div>
     </article>
       </div>
       <article class="card grounding tool-card" id="grounding">
@@ -2852,6 +2853,7 @@ a[href^="tel:"]{ white-space:nowrap; }
     rText.textContent = '\u201C' + reflections[rIndex].t + '\u201D';
     rQuestion.textContent = reflections[rIndex].q;
     rDetail.classList.add('show');
+    var lb = document.getElementById('listenBtn'); if (lb) lb.hidden = false;
     rBtn.setAttribute('aria-expanded', 'true');
   }
   function showReflectionOnce(){
@@ -2869,7 +2871,7 @@ a[href^="tel:"]{ white-space:nowrap; }
     if (!btn || !label) return;
     if (!('speechSynthesis' in window)) { btn.style.display = 'none'; return; }
     var speaking = false;
-    function resetLabel(){ speaking = false; label.textContent = 'Listen to this reflection'; }
+    function resetLabel(){ speaking = false; label.textContent = 'Listen'; }
     btn.addEventListener('click', function(){
       if (speaking) { window.speechSynthesis.cancel(); resetLabel(); return; }
       var t = (document.getElementById('reflectionText') || {}).textContent || '';
