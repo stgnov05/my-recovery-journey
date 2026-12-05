@@ -396,6 +396,7 @@
 .update-photos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:.95em 0; }
 .update-photos img{ display:block; width:100%; height:auto; border-radius:12px; }
 @media (max-width:700px){ .update-photos{ grid-template-columns:1fr; } }
+@media (min-width:701px){ .update-photos img{ aspect-ratio:4/5; object-fit:cover; object-position:50% 22%; } }
 .updates-more{ text-align:center; margin-top:20px; }
 
 /* ---------- Welcome ---------- */
