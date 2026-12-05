@@ -2602,7 +2602,42 @@ a[href^="tel:"]{ white-space:nowrap; }
     { title:'Site Directory', note:'Every page on the site, in one place', page:'directory', keys:'directory all pages index sitemap guide explore everything' },
     { title:'Privacy', note:'What this site does with your information', page:'privacy', keys:'privacy data stored local storage tracking cookies policy' }
   ];
+  var deepIndex = [
+    { title:'The First Days: Focus on What You Can Do Today', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'first days early recovery beginning new start today basics safety article' },
+    { title:'When Recovery Feels Lonely', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'lonely loneliness alone connection isolation feelings article' },
+    { title:'Building a Routine You Can Actually Keep', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'routine schedule habits structure daily plan keep article' },
+    { title:'What \u201COne Day at a Time\u201D Actually Looks Like for Me', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'one day at a time odaat daily present moment article looks like' },
+    { title:'Rebuilding After Lost Time', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'rebuilding lost time restoration starting over again article' },
+    { title:'Hope Without Pretending Everything Is Easy', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'hope pretending easy honest hard days article' },
+    { title:'Staying Connected as Life Improves', note:'Article \u2014 Articles & Inspiration', page:'articles', keys:'staying connected community improving better isolation article' },
+    { title:'Alcoholics Anonymous (The Big Book)', note:'Book \u2014 Books & Literature', page:'books', keys:'alcoholics anonymous big book aa literature twelve steps' },
+    { title:'Twelve Steps and Twelve Traditions', note:'Book \u2014 Books & Literature', page:'books', keys:'twelve steps traditions 12x12 aa literature book' },
+    { title:'Living Sober', note:'Book \u2014 Books & Literature', page:'books', keys:'living sober aa literature practical book' },
+    { title:'Daily Reflections', note:'Book \u2014 Books & Literature', page:'books', keys:'daily reflections aa literature meditation book readers' },
+    { title:'Narcotics Anonymous (Basic Text)', note:'Book \u2014 Books & Literature', page:'books', keys:'narcotics anonymous basic text na literature book' },
+    { title:'It Works: How and Why', note:'Book \u2014 Books & Literature', page:'books', keys:'it works how and why na literature steps traditions book' },
+    { title:'Just for Today', note:'Book \u2014 Books & Literature', page:'books', keys:'just for today na literature daily meditation book' },
+    { title:'NA Step Working Guides', note:'Book \u2014 Books & Literature', page:'books', keys:'na step working guides workbook literature sponsor book' },
+    { title:'SMART Recovery Handbook', note:'Book \u2014 Books & Literature', page:'books', keys:'smart recovery handbook literature tools book' },
+    { title:'SMART Family & Friends Handbook', note:'Book \u2014 Books & Literature', page:'books', keys:'smart family friends handbook literature loved ones book' }
+  ];
+  var deepLoaded = false;
+  function loadDeep(){
+    if (deepLoaded) return;
+    deepLoaded = true;
+    if (!window.fetch) return;
+    fetch('reflections/index.json').then(function(r){ return r.json(); }).then(function(list){
+      (list || []).forEach(function(e){
+        var ref = '';
+        var ex = e.excerpt || '';
+        var cut = ex.lastIndexOf(' \u2014 ');
+        if (cut > -1) ref = ex.slice(cut + 3);
+        deepIndex.push({ title:'Sober Day ' + e.day + ': ' + e.title, note:'Daily Reflection' + (ref ? ' \u2014 ' + ref : ''), url:e.url, keys:('sober day ' + e.day + ' daily reflection ' + e.title + ' ' + ex).toLowerCase() });
+      });
+    }).catch(function(){});
+  }
   function renderResults(list){
+    list = list.slice(0, 30);
     searchResults.innerHTML = '';
     if (!list.length) {
       var empty = document.createElement('p');
@@ -2619,6 +2654,7 @@ a[href^="tel:"]{ white-space:nowrap; }
       b.appendChild(left); b.appendChild(right);
       b.addEventListener('click', function(){
         closeSearch();
+        if (item.url) { window.location.href = item.url; return; }
         if (('#/' + item.page) === location.hash) { activatePage(item.page); }
         else { location.hash = '#/' + item.page; }
       });
@@ -2627,6 +2663,7 @@ a[href^="tel:"]{ white-space:nowrap; }
   }
   var searchHideTimer = null;
   function openSearch(){
+    loadDeep();
     if (searchHideTimer) { clearTimeout(searchHideTimer); searchHideTimer = null; }
     searchPanel.hidden = false;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ searchPanel.classList.add('open'); }); });
@@ -2645,7 +2682,7 @@ a[href^="tel:"]{ white-space:nowrap; }
   searchInput.addEventListener('input', function(){
     var q = searchInput.value.trim().toLowerCase();
     if (!q) { renderResults(index); return; }
-    renderResults(index.filter(function(item){
+    renderResults(index.concat(deepIndex).filter(function(item){
       return (item.title + ' ' + item.keys).toLowerCase().indexOf(q) !== -1;
     }));
   });
