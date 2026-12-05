@@ -38,6 +38,7 @@
   .day{ background:var(--navy); color:#fff; border-radius:999px; padding:3px 12px; letter-spacing:.08em; }
   h1{ font-family:Georgia,"Times New Roman",serif; color:var(--ink); font-size:2rem; line-height:1.25; margin:14px 0 6px; }
   .byline{ color:var(--muted); font-size:.95rem; margin:0 0 18px; }
+  .listen-btn{ display:inline-flex; align-items:center; gap:9px; margin:0 0 20px; padding:12px 24px; border-radius:999px; border:1px solid rgba(255,255,255,.38); background:linear-gradient(135deg, rgba(70,130,190,.88) 0%, rgba(23,57,79,.94) 100%); box-shadow:inset 0 1px 1px rgba(255,255,255,.35), 0 6px 18px rgba(18,42,63,.25); color:#fff; font-weight:600; font-size:.98rem; line-height:1.2; font-family:inherit; cursor:pointer; }
   article p{ font-size:1.06rem; margin:0 0 16px; }
   blockquote{ margin:22px 0; padding:16px 20px; border-left:4px solid var(--gold); background:#fbf7ec; border-radius:0 14px 14px 0; font-family:Georgia,"Times New Roman",serif; font-size:1.15rem; color:var(--ink); }
   blockquote .ref{ display:block; margin-top:8px; font-size:.95rem; color:var(--muted); font-family:inherit; }
@@ -86,6 +87,7 @@
     <div class="meta"><span>November 16, 2026</span><span class="day">Sober Day 88</span></div>
     <h1>Not a Spirit of Fear</h1>
     <p class="byline">A daily reflection by Steven Gregory — in recovery since August 20, 2026.</p>
+    <button class="listen-btn" id="listenBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> <span id="listenLabel">Listen to this reflection</span></button>
     <p>Fear ran my life for years. Fear of the morning, fear of being found out, fear of trying to stop and failing again. Most of my drinking was just fear with a bottle in its hand.</p>
     <p>Paul says that spirit doesn&#8217;t come from God. What God gives instead is power &#8212; His, not mine, which is good news, because mine ran out a long time ago. Love &#8212; for the people I&#8217;m rebuilding with, and slowly, for myself. And self-discipline &#8212; not the white-knuckle kind, but the quiet daily kind: pray, show up, tell the truth, don&#8217;t pick up the first drink, go to bed sober, do it again tomorrow.</p>
     <p>Fear still knocks. It probably always will. But it doesn&#8217;t get to make my decisions anymore, because it was never the spirit I was given.</p>
@@ -129,6 +131,38 @@
   </div>
   <p class="f-small">&#169; 2026 Steven Gregory &#183; My Recovery Journey &#183; One&#160;day&#160;at&#160;a&#160;time &#183; <a href="../index.html#/privacy">Privacy</a></p>
 </footer>
+<script>
+(function(){
+  var btn = document.getElementById('listenBtn');
+  var label = document.getElementById('listenLabel');
+  if (!btn || !label) return;
+  if (!('speechSynthesis' in window)) { btn.style.display = 'none'; return; }
+  var speaking = false;
+  function resetLabel(){ speaking = false; label.textContent = 'Listen to this reflection'; }
+  btn.addEventListener('click', function(){
+    if (speaking) { window.speechSynthesis.cancel(); resetLabel(); return; }
+    var parts = [];
+    var h1 = document.querySelector('article h1');
+    if (h1) parts.push(h1.textContent.trim());
+    var nodes = document.querySelectorAll('article p, article blockquote');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.classList.contains('byline') || el.classList.contains('sign')) continue;
+      var tx = el.textContent.replace(/\s+/g, ' ').trim();
+      if (tx) parts.push(tx);
+    }
+    if (!parts.length) return;
+    var u = new SpeechSynthesisUtterance(parts.join(' '));
+    u.rate = 0.98;
+    u.onend = resetLabel;
+    u.onerror = resetLabel;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    speaking = true;
+    label.textContent = 'Stop listening';
+  });
+})();
+</script>
 <script data-goatcounter="https://myrecoveryjourney.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
