@@ -498,6 +498,7 @@
   }
   .reflection-detail .question{ margin-top:10px; }
   .reflection-detail .question b{ color:var(--steel); }
+  .reflection-detail .listen-btn{ margin-top:14px; }
   .tool-card .btn{ margin-top:18px; }
 
   /* ---------- Grounding ---------- */
@@ -1221,6 +1222,7 @@ a[href^="tel:"]{ white-space:nowrap; }
       <div class="reflection-detail" id="reflectionDetail">
         <blockquote id="reflectionText"></blockquote>
         <p class="question"><b>Consider:</b> <span id="reflectionQuestion"></span></p>
+        <button class="btn listen-btn" id="listenBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> <span id="listenLabel">Listen to this reflection</span></button>
       </div>
       <div class="card-actions"><button class="btn" id="reflectionBtn" type="button" aria-expanded="false">
         <span id="reflectionBtnLabel">Get Today&#8217;s Reflection</span>
@@ -2853,6 +2855,35 @@ a[href^="tel:"]{ white-space:nowrap; }
     if (!rShown) { showReflectionOnce(); }
     else { var n = rIndex; if (reflections.length > 1) { while (n === rIndex) { n = Math.floor(Math.random() * reflections.length); } } rIndex = n; showReflection(); }
   });
+
+  /* ---------- Listen to the reflection ---------- */
+  (function(){
+    var btn = document.getElementById('listenBtn');
+    var label = document.getElementById('listenLabel');
+    if (!btn || !label) return;
+    if (!('speechSynthesis' in window)) { btn.style.display = 'none'; return; }
+    var speaking = false;
+    function resetLabel(){ speaking = false; label.textContent = 'Listen to this reflection'; }
+    btn.addEventListener('click', function(){
+      if (speaking) { window.speechSynthesis.cancel(); resetLabel(); return; }
+      var t = (document.getElementById('reflectionText') || {}).textContent || '';
+      t = t.replace(/^[\u201C"]+/, '').replace(/[\u201D"]+$/, '').trim();
+      var q = (document.getElementById('reflectionQuestion') || {}).textContent || '';
+      var parts = [];
+      if (t) parts.push(t);
+      if (q.trim()) parts.push('Consider: ' + q.trim());
+      if (!parts.length) return;
+      var u = new SpeechSynthesisUtterance(parts.join(' '));
+      u.rate = 0.98;
+      u.onend = resetLabel;
+      u.onerror = resetLabel;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      speaking = true;
+      label.textContent = 'Stop listening';
+    });
+    window.addEventListener('hashchange', function(){ if (speaking) { window.speechSynthesis.cancel(); resetLabel(); } });
+  })();
 
   /* ---------- Guided grounding ---------- */
   (function(){
