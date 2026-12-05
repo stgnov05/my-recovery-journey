@@ -75,5 +75,7 @@ a:focus, button:focus { outline: 3px solid var(--sand); outline-offset: 2px; bor
 /* Footer paragraphs stay full-width so the footer's centered lines center on the page, not inside the 65ch reading cap */
 footer p{ max-width:none; }
 
-/* Card paragraphs stay full-width so card text fills its card at tablet/desktop widths, not squeezed left inside the 65ch reading cap (Steven's iPad landscape screenshot, Nov 28, 2026) */
-.card p{ max-width:none; }
+/* Card and list-entry paragraphs stay full-width so their text fills its box at tablet/desktop widths, not squeezed left inside the 65ch reading cap (Steven's iPad landscape screenshots, Nov 28 + Dec 4, 2026) */
+.card p, .update-item p{ max-width:none; }
+/* Centered boxes and centered-text blocks: the gold note boxes sit centered on the page, and centered paragraphs center on their container's true middle instead of inside a left-stuck capped box (Steven, Dec 4, 2026) */
+.emergency, .quote-band p, .updates-more, #sober-living .page-head p{ margin-inline:auto; }
